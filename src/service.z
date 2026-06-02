@@ -1,12 +1,12 @@
 // Auto-converted from /tmp/overlay-broadcast/crates/api/src/service.rs
 
-use audit::{ AuditEntry, AuditLog };
-use auth::{ CallerRegistry, NonceStore };
-use backend::Backend;
-use config::ApiConfig;
-use error::ApiError;
-use ratelimit::RateLimiter;
-use request::Request;
+use crate::audit::{ AuditEntry, AuditLog };
+use crate::auth::{ CallerRegistry, NonceStore };
+use crate::backend::Backend;
+use crate::config::ApiConfig;
+use crate::error::ApiError;
+use crate::ratelimit::RateLimiter;
+use crate::request::Request;
 use bsv::{ Hash256, HeaderChain };
 use std::time::Instant;
 /// The boundary service over a concrete [`Backend`].

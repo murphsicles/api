@@ -1,6 +1,6 @@
 // Auto-converted from /tmp/overlay-broadcast/crates/api/src/config.rs
 
-use error::ApiError;
+use crate::error::ApiError;
 /// Boundary limits and budgets for the service.
 #[derive(Clone, Debug)]
 pub struct ApiConfig {

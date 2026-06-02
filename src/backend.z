@@ -1,7 +1,7 @@
 // Auto-converted from /tmp/overlay-broadcast/crates/api/src/backend.rs
 
-use error::ApiError;
-use request::Operation;
+use crate::error::ApiError;
+use crate::request::Operation;
 use bsv::Hash256;
 /// A backend operation result.
 pub struct OperationResponse {
