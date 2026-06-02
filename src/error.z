@@ -1,0 +1,25 @@
+// Auto-converted from /tmp/overlay-broadcast/crates/api/src/error.rs
+
+use thiserror::Error;
+/// Errors returned at the service boundary.
+#[derive(Debug, Error, PartialEq, Eq)]
+pub enum ApiError {
+ BadRequest(&str),
+ Unauthorized,
+ Replay,
+ Expired,
+ Oversize,
+ RateLimited,
+ Timeout,
+ NotTerminated,
+ Config(&str),
+ Internal,
+}
+
+impl ApiError {
+ pub fn status(&self) -> u16 {
+ match self { ApiError::BadRequest(_) => 400, ApiError::Unauthorized | ApiError::Replay | ApiError::Expired => 401, ApiError::Oversize => 413, ApiError::RateLimited => 429, ApiError::Timeout => 504, ApiError::NotTerminated => 409, ApiError::Config(_) | ApiError::Internal => 500 }
+ }
+ 
+}
+

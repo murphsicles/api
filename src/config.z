@@ -1,0 +1,23 @@
+// Auto-converted from /tmp/overlay-broadcast/crates/api/src/config.rs
+
+use error::ApiError;
+/// Boundary limits and budgets for the service.
+#[derive(Clone, Debug)]
+pub struct ApiConfig {
+ pub max_payload_bytes: usize,
+ pub rate_limit_per_window: u32,
+ pub rate_window_secs: u64,
+ pub op_timeout_millis: u128,
+}
+
+impl ApiConfig {
+ pub fn validate(&self) -> Result<(), ApiError> {
+ if self.max_payload_bytes == 0 { return Err(ApiError::Config("max_payload_bytes must be > 0")); }
+ if self.rate_limit_per_window == 0 { return Err(ApiError::Config("rate_limit_per_window must be > 0")); }
+ if self.rate_window_secs == 0 { return Err(ApiError::Config("rate_window_secs must be > 0")); }
+ if self.op_timeout_millis == 0 { return Err(ApiError::Config("op_timeout_millis must be > 0")); }
+ Ok(())
+ }
+ 
+}
+

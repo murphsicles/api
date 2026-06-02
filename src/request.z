@@ -1,0 +1,69 @@
+// Auto-converted from /tmp/overlay-broadcast/crates/api/src/request.rs
+
+use bsv::double_sha256;
+/// Every operation the api exposes(REQ-API-001).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Operation {
+ OverlayWrite,
+ OverlaySignalPosition,
+ OverlayResolvePosition,
+ OverlayObfuscate,
+ OverlayDeobfuscate,
+ BroadcastSessionOpen,
+ BroadcastRekeyUser,
+ BroadcastRekeyKey,
+ BroadcastRekeyGroup,
+ BroadcastMessage,
+ BroadcastDecrypt,
+ SessionSubscribeOffChain,
+ SessionSubscribeOnBlock,
+ SessionRenew,
+ SessionRevoke,
+ CustodyKeygen,
+ CustodyRotate,
+ CustodyRevoke,
+ Health,
+ Readiness,
+}
+
+impl Operation {
+ pub fn name(&self) -> &str {
+ match self { Operation::OverlayWrite => "overlay.write", Operation::OverlaySignalPosition => "overlay.signal_position", Operation::OverlayResolvePosition => "overlay.resolve_position", Operation::OverlayObfuscate => "overlay.obfuscate", Operation::OverlayDeobfuscate => "overlay.deobfuscate", Operation::BroadcastSessionOpen => "broadcast.session_open", Operation::BroadcastRekeyUser => "broadcast.rekey.user", Operation::BroadcastRekeyKey => "broadcast.rekey.key", Operation::BroadcastRekeyGroup => "broadcast.rekey.group", Operation::BroadcastMessage => "broadcast.message", Operation::BroadcastDecrypt => "broadcast.decrypt", Operation::SessionSubscribeOffChain => "session.subscribe.off_chain", Operation::SessionSubscribeOnBlock => "session.subscribe.on_block", Operation::SessionRenew => "session.renew", Operation::SessionRevoke => "session.revoke", Operation::CustodyKeygen => "custody.keygen", Operation::CustodyRotate => "custody.rotate", Operation::CustodyRevoke => "custody.revoke", Operation::Health => "health", Operation::Readiness => "readiness" }
+ }
+ 
+ pub fn requires_auth(&self) -> bool {
+ ! matches!(self, Operation::Health | Operation::Readiness)
+ }
+ 
+}
+
+/// A boundary request.
+#[derive(Clone, Debug)]
+pub struct Request {
+ pub caller: String,
+ pub operation: Operation,
+ pub payload: Vec<u8>,
+ pub position: Option<String>,
+ pub nonce: u64,
+ pub expiry_unix: u64,
+ pub signature: Vec<u8>,
+}
+
+impl Request {
+ pub fn signing_prehash(&self) -> [u8; 32] {
+ let mut buf = Vec::new();
+ buf.extend_from_slice(self.operation.name().as_bytes());
+ buf.push(0x1f);
+ buf.extend_from_slice(self.caller.as_bytes());
+ buf.push(0x1f);
+ buf.extend_from_slice(&self.nonce.to_be_bytes());
+ buf.extend_from_slice(&self.expiry_unix.to_be_bytes());
+ buf.push(0x1f);
+ if let Some(position) = &self.position { buf.extend_from_slice(position.as_bytes()); }
+ buf.push(0x1f);
+ buf.extend_from_slice(&self.payload);
+ *double_sha256(&buf).internal()
+ }
+ 
+}
+

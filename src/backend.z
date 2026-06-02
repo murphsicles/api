@@ -1,0 +1,27 @@
+// Auto-converted from /tmp/overlay-broadcast/crates/api/src/backend.rs
+
+use error::ApiError;
+use request::Operation;
+use bsv::Hash256;
+/// A backend operation result.
+pub struct OperationResponse {
+ pub data: Vec<u8>,
+ pub chain_root: Option<Hash256>,
+}
+
+impl OperationResponse {
+ pub fn plain(data: Vec<u8>) -> Self {
+ Self { data, chain_root: None }
+ }
+ 
+ pub fn chain_terminating(data: Vec<u8>, root: Hash256) -> Self {
+ Self { data, chain_root: Some(root) }
+ }
+ 
+}
+
+/// Executes operations after the boundary has admitted them.
+pub trait Backend {
+ fn execute(&mut self, operation: Operation, payload: &[u8]) -> Result<OperationResponse, ApiError>
+}
+

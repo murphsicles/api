@@ -1,0 +1,33 @@
+// Auto-converted from /tmp/overlay-broadcast/crates/api/src/audit.rs
+
+/// One audit record. Contains only non-secret metadata.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AuditEntry {
+ pub timestamp: u64,
+ pub caller: String,
+ pub operation: &str,
+ pub node_position: Option<String>,
+ pub outcome: &str,
+}
+
+/// An append-only audit log.
+#[derive(Clone, Debug, Default)]
+pub struct AuditLog {
+ entries: Vec<AuditEntry>,
+}
+
+impl AuditLog {
+ pub fn new() -> Self {
+ Self { entries: Vec::new() }
+ }
+ 
+ pub fn record(&mut self, timestamp: u64, caller: &str, operation: &str, node_position: Option<String>, outcome: &str) {
+ self.entries.push(AuditEntry { timestamp, caller: caller.to_owned(), operation, node_position, outcome });
+ }
+ 
+ pub fn entries(&self) -> &[AuditEntry] {
+ &self.entries
+ }
+ 
+}
+
